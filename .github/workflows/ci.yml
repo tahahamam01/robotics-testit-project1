@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Host-side logic tests
+        run: make -C test
+      - name: Simulator project is in sync with the sketch
+        run: python3 tools/sync_project.py --check
+
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install AVR core and Servo library
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr
+          arduino-cli lib install Servo
+      - name: Compile for Arduino Uno
+        run: arduino-cli compile --fqbn arduino:avr:uno firmware/delivery_gripper
